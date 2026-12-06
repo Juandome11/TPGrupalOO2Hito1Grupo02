@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cargar pedido')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container my-4" style="max-width: 720px;">
+	<a th:href="@{/responsable}">&larr; Volver al inicio</a>
+	<h1 class="h3 my-3">Cargar pedido</h1>
+
+	<div th:replace="~{fragments/layout :: mensajes}"></div>
+	<div class="alert alert-success" th:if="${exito}" th:text="${exito}"></div>
+
+	<div class="alert alert-warning" th:if="${unidad == null}">No tenés una unidad de venta asignada.</div>
+
+	<div th:if="${unidad != null}">
+		<p class="text-muted">Unidad: <strong th:text="${unidad.nombreComercial}"></strong></p>
+
+		<div class="alert alert-info" th:if="${#lists.isEmpty(platos)}">
+			Tu unidad todavía no tiene platos. <a th:href="@{/responsable/platos/nuevo}">Agregá uno al menú</a> para poder cargar pedidos.
+		</div>
+
+		<form th:unless="${#lists.isEmpty(platos)}" th:action="@{/responsable/pedidos/nuevo}" th:object="${pedidoDTO}" method="post"
+			  class="bg-white p-4 border rounded">
+			<div class="form-group">
+				<label for="fecha">Fecha del pedido</label>
+				<input type="date" class="form-control" id="fecha" name="fecha" th:value="${pedidoDTO.fecha}" required>
+				<small class="form-text text-muted">Un pedido solo puede tener la fecha del día en que se carga.</small>
+			</div>
+
+			<h2 class="h5 mt-4">Ítems del pedido</h2>
+			<p class="text-muted small">Elegí los platos y sus cantidades. Las filas sin plato se ignoran.</p>
+			<div class="form-row mb-2" th:each="i : ${#numbers.sequence(0, 4)}">
+				<div class="col-8">
+					<select class="form-control" th:name="|detalles[${i}].platoId|">
+						<option value="">-- Elegí un plato --</option>
+						<option th:each="p : ${platos}" th:value="${p.id}"
+								th:text="${p.nombre + ' ($ ' + #numbers.formatDecimal(p.precioVenta, 1, 'POINT', 2, 'COMMA') + ')'}"></option>
+					</select>
+				</div>
+				<div class="col-4">
+					<input type="number" class="form-control" th:name="|detalles[${i}].cantidad|" value="1" min="1">
+				</div>
+			</div>
+
+			<button type="submit" class="btn btn-primary mt-3">Guardar pedido</button>
+			<a th:href="@{/responsable}" class="btn btn-outline-secondary mt-3">Cancelar</a>
+		</form>
+	</div>
+</div>
+</body>
+</html>
